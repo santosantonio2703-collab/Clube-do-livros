@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Meu Clube do Livro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Container principal com sidebar */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR (abas na esquerda) */
+        .sidebar {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-right: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h2 {
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .logo p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Botões das abas */
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+            transform: translateX(5px);
+        }
+
+        .tab-btn.active {
+            background: #ffd700;
+            color: #1e3c72;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Plano VIP/Free na sidebar */
+        .plan-box {
+            margin-top: 40px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.15);
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .plan-status {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .plan-badge {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .plan-badge.free {
+            color: #ccc;
+        }
+
+        .plan-badge.vip {
+            color: #ffd700;
+        }
+
+        .upgrade-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #ffd700;
+            border: none;
+            border-radius: 20px;
+            color: #1e3c72;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards de livros */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .book-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 16px;
+            padding: 20px;
+            transition: transform 0.3s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .book-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .book-progress {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #ffd700;
+            width: 0%;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .continue-btn, .buy-btn {
+            background: #ffd700;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-right: 10px;
+            transition: 0.3s;
+        }
+
+        .buy-btn {
+            background: transparent;
+            border: 2px solid #ffd700;
+            color: #ffd700;
+        }
+
+        .continue-btn:hover, .buy-btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* Configurações */
+        .settings-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .settings-card h3 {
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        select, .plan-detail {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ffd700;
+            color: white;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .vip-only {
+            filter: blur(3px);
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+            .tab-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            .plan-box {
+                margin-top: 0;
+            }
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SIDEBAR ESQUERDA COM ABAS -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2>📖 Meu Clube</h2>
+            <p>Leia + Ganhe Dinheiro</p>
+        </div>
+
+        <button class="tab-btn active" data-tab="continue">
+            📚 Continuar Lendo
+        </button>
+        <button class="tab-btn" data-tab="buy">
+            🛒 Comprar Livros
+        </button>
+        <button class="tab-btn" data-tab="settings">
+            ⚙️ Configurações
+        </button>
+
+        <!-- Plano do usuário -->
+        <div class="plan-box" id="planBox">
+            <div class="plan-status">📋 SEU PLANO</div>
+            <div class="plan-badge free" id="planBadge">🔓 FREE</div>
+            <button class="upgrade-btn" id="upgradeBtn">⭐ Virar VIP - R$29,90/mês</button>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-content">
+        <!-- ABA: CONTINUAR LENDO -->
+        <div id="continue" class="tab-content active">
+            <h1>📚 Continue de onde parou</h1>
+            <div class="book-grid" id="booksGrid"></div>
+        </div>
+
+        <!-- ABA: COMPRAR LIVROS -->
+        <div id="buy" class="tab-content">
+            <h1>🛒 Loja de Livros</h1>
+            <div class="book-grid" id="shopGrid"></div>
+        </div>
+
+        <!-- ABA: CONFIGURAÇÕES -->
+        <div id="settings" class="tab-content">
+            <h1>⚙️ Configurações</h1>
+            
+            <div class="settings-card">
+                <h3>🌐 Mudar Idioma</h3>
+                <select id="languageSelect">
+                    <option value="pt">Português (BR)</option>
+                    <option value="en">English (US)</option>
+                    <option value="es">Español</option>
+                </select>
+                <p style="margin-top: 10px; font-size: 14px;" id="langMsg">Idioma atual: Português</p>
+            </div>
+
+            <div class="settings-card">
+                <h3>⭐ Seu Plano</h3>
+                <div class="plan-detail" id="planDetail">
+                    <strong>Conta:</strong> <span id="accountTypeSpan">Free</span><br>
+                    <strong>Benefícios:</strong> <span id="benefitsSpan">Apenas leitura básica</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== BIBLIOTECA DE LIVROS ==========
+    const books = [
+        { id: 1, title: "Dom Casmurro", author: "Machado de Assis", progress: 45, link: "https://amzn.to/3Exemplo1", price: "R$ 39,90" },
+        { id: 2, title: "O Pequeno Príncipe", author: "Saint-Exupéry", progress: 80, link: "https://amzn.to/3Exemplo2", price: "R$ 29,90" },
+        { id: 3, title: "1984", author: "George Orwell", progress: 20, link: "https://amzn.to/3Exemplo3", price: "R$ 49,90" },
+        { id: 4, title: "A Revolução dos Bichos", author: "George Orwell", progress: 100, link: "https://amzn.to/3Exemplo4", price: "R$ 34,90" },
+        { id: 5, title: "O Alquimista", author: "Paulo Coelho", progress: 60, link: "https://amzn.to/3Exemplo5", price: "R$ 44,90" }
+    ];
+
+    // ========== ESTADO DO USUÁRIO ==========
+    let userPlan = "free"; // "free" ou "vip"
+    let currentLanguage = "pt";
+
+    // ========== TRADUÇÕES ==========
+    const translations = {
+        pt: {
+            continueReading: "Continue de onde parou",
+            buyBooks: "Loja de Livros",
+            settings: "Configurações",
+            changeLang: "Mudar Idioma",
+            yourPlan: "Seu Plano",
+            account: "Conta",
+            benefits: "Benefícios",
+            freeBenefits: "Apenas leitura básica",
+            vipBenefits: "Leitura ilimitada + Resumos exclusivos + Sem anúncios",
+            upgradeMsg: "Virar VIP - R$29,90/mês",
+            free: "FREE",
+            vip: "⭐ VIP",
+            currentLangMsg: "Idioma atual: Português",
+            continueBtn: "Continuar Lendo",
+            buyBtn: "Comprar na Amazon"
+        },
+        en: {
+            continueReading: "Continue Reading",
+            buyBooks: "Book Store",
+            settings: "Settings",
+            changeLang: "Change Language",
+            yourPlan: "Your Plan",
+            account: "Account",
+            benefits: "Benefits",
+            freeBenefits: "Basic reading only",
+            vipBenefits: "Unlimited reading + Exclusive summaries + Ad-free",
+            upgradeMsg: "Upgrade to VIP - $5.99/month",
+            free: "FREE",
+            vip: "⭐ VIP",
+            currentLangMsg: "Current language: English",
+            continueBtn: "Continue Reading",
+            buyBtn: "Buy on Amazon"
+        },
+        es: {
+            continueReading: "Continúa Leyendo",
+            buyBooks: "Tienda de Libros",
+            settings: "Configuraciones",
+            changeLang: "Cambiar Idioma",
+            yourPlan: "Tu Plan",
+            account: "Cuenta",
+            benefits: "Beneficios",
+            freeBenefits: "Solo lectura básica",
+            vipBenefits: "Lectura ilimitada + Resúmenes exclusivos + Sin anuncios",
+            upgradeMsg: "Hazte VIP - $5.99/mes",
+            free: "GRATIS",
+            vip: "⭐ VIP",
+            currentLangMsg: "Idioma actual: Español",
+            continueBtn: "Continuar Leyendo",
+            buyBtn: "Comprar en Amazon"
+        }
+    };
+
+    function updateLanguage() {
+        const t = translations[currentLanguage];
+        document.querySelector("#continue h1").innerText = t.continueReading;
+        document.querySelector("#buy h1").innerText = t.buyBooks;
+        document.querySelector("#settings h1").innerText = t.settings;
+        document.querySelector(".settings-card h3").innerText = t.changeLang;
+        document.querySelectorAll(".settings-card")[1].querySelector("h3").innerText = t.yourPlan;
+        document.querySelector("#planDetail strong:first-child").innerHTML = t.account + ":";
+        document.querySelector("#planDetail strong:last-child").innerHTML = t.benefits + ":";
+        document.querySelector("#benefitsSpan").innerText = userPlan === "free" ? t.freeBenefits : t.vipBenefits;
+        document.querySelector("#langMsg").innerText = t.currentLangMsg;
+        document.querySelector("#upgradeBtn").innerText = t.upgradeMsg;
+        document.querySelector("#planBadge").innerText = userPlan === "free" ? t.free : t.vip;
+        document.querySelector("#accountTypeSpan").innerText = userPlan === "free" ? t.free : t.vip;
+        renderBooks();
+        renderShop();
+    }
+
+    // ========== RENDERIZAR LIVROS (com trava VIP) ==========
+    function renderBooks() {
+        const grid = document.getElementById("booksGrid");
+        grid.innerHTML = "";
+        books.forEach(book => {
+            const card = document.createElement("div");
+            card.className = "book-card";
+            if (userPlan === "free" && book.progress >= 50) {
+                card.classList.add("vip-only");
+            }
+            card.innerHTML = `
+                <div class="book-title">${book.title}</div>
+                <div style="font-size:14px; opacity:0.8;">${book.author}</div>
+                <div class="book-progress">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span>Progresso</span>
+                        <span>${book.progress}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${book.progress}%;"></div>
+                    </div>
+                </div>
+                ${userPlan === "free" && book.progress >= 50 ? '<div style="color:#ffd700; font-size:12px;">🔒 VIP necessário para continuar</div>' : ''}
+                <button class="continue-btn" data-id="${book.id}" ${userPlan === "free" && book.progress >= 50 ? 'disabled style="opacity:0.5;"' : ''}>
+                    ${translations[currentLanguage].continueBtn}
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+
+        document.querySelectorAll(".continue-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = parseInt(btn.dataset.id);
+                const book = books.find(b => b.id === id);
+                if (userPlan === "free" && book.progress >= 50) {
+                    alert(`🔒 Livro bloqueado! Faça upgrade para VIP e continue lendo "${book.title}".`);
+                } else {
+                    alert(`📖 Continuando "${book.title}"... (simulação de leitura)`);
+                }
+            });
+        });
+    }
+
+    function renderShop() {
+        const grid = document.getElementById("shopGrid");
+        grid.innerHTML = "";
+        books.forEach(book => {
+            const card = document.createElement("div");
+            card.className = "book-card";
+            card.innerHTML = `
+                <div class="book-title">${book.title}</div>
+                <div style="font-size:14px; opacity:0.8;">${book.author}</div>
+                <div style="font-size:18px; margin:10px 0; color:#ffd700;">${book.price}</div>
+                <button class="buy-btn" data-link="${book.link}">
+                    ${translations[currentLanguage].buyBtn}
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+
+        document.querySelectorAll(".buy-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const link = btn.dataset.link;
+                window.open(link, "_blank");
+            });
+        });
+    }
+
+    // ========== ALTERNAR ABAS ==========
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tabId = btn.dataset.tab;
+            document.querySelectorAll(".tab-content").forEach(content => content.classList.remove("active"));
+            document.getElementById(tabId).classList.add("active");
+        });
+    });
+
+    // ========== UPGRADE VIP ==========
+    document.getElementById("upgradeBtn").addEventListener("click", () => {
+        if (userPlan === "free") {
+            alert("⭐ PARABÉNS! Você virou VIP. Recarregue a página para ver os livros liberados.\n(Simulação de pagamento de R$29,90)");
+            userPlan = "vip";
+            document.getElementById("planBadge").className = "plan-badge vip";
+            document.getElementById("planBadge").innerHTML = "⭐ VIP";
+            document.getElementById("accountTypeSpan").innerHTML = "⭐ VIP";
+            const t = translations[currentLanguage];
+            document.getElementById("benefitsSpan").innerHTML = t.vipBenefits;
+            document.getElementById("upgradeBtn").innerHTML = "✅ VIP Ativo";
+            document.getElementById("upgradeBtn").disabled = true;
+            renderBooks();
+            renderShop();
+            updateLanguage();
+        } else {
+            alert("Você já é VIP! Aproveite todos os benefícios.");
+        }
+    });
+
+    // ========== MUDAR IDIOMA ==========
+    document.getElementById("languageSelect").addEventListener("change", (e) => {
+        currentLanguage = e.target.value;
+        updateLanguage();
+    });
+
+    // ========== INICIALIZAÇÃO ==========
+    renderBooks();
+    renderShop();
+    updateLanguage();
+</script>
+</body>
+</html>
